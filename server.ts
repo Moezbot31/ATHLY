@@ -443,7 +443,8 @@ async function startServer() {
     });
     app.use(vite.middlewares);
   } else {
-    const distPath = path.join(process.cwd(), 'dist');
+    // Elegant fallback: if __dirname ends with 'dist', use it; otherwise, use process.cwd()/dist mirroring the build tree
+    const distPath = __dirname.endsWith('dist') ? __dirname : path.join(process.cwd(), 'dist');
     app.use(express.static(distPath));
     app.get('*', (req, res) => {
       res.sendFile(path.join(distPath, 'index.html'));
