@@ -1,0 +1,6 @@
+{
+  "name": "Athly",
+  "description": "Athly is a premium, AI-powered female fitness and wellness companion. It features real-time camera posture correction, personalized cycle-adapted routines, nutritional planning, habit tracking, and direct chat coaching.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
