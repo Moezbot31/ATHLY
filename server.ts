@@ -70,6 +70,12 @@ const store = {
   ],
   chatHistory: [
     { id: "init-1", sender: 'ai', text: "Welcome Aria. I am Athly, your dedicated wellness companion. Based on your current calendar tracker, you are on Day 6 of your cycle (Follicular Phase) - meaning your strength and stamina are climbing. Perfect time for toning workouts. How are you feeling today?", timestamp: "6:00 PM" }
+  ],
+  reminders: [
+    { id: "rem-1", title: "Morning Rehydration Boost", time: "08:30", category: "hydration", enabled: true, dynamic: true, message: "Start with 300ml mineralized water to kickstart metabolic systems.", completedToday: false },
+    { id: "rem-2", title: "Cycle Energy Check-in", time: "11:00", category: "cycle", enabled: true, dynamic: true, message: "You are in Follicular phase. Try peak intensity squats & progressive overload focus today!", completedToday: false },
+    { id: "rem-3", title: "Autonomous Posture Alignment", time: "15:00", category: "workout", enabled: true, dynamic: false, message: "Brief posture check with coach tracker. Open Workouts to alignment check.", completedToday: false },
+    { id: "rem-4", title: "Circadian Rhythm Wind Down", time: "21:30", category: "sleep", enabled: true, dynamic: true, message: "Switch off high-luminance screens. Plan bedtime for 22:30 to align with target sleep goal.", completedToday: false }
   ]
 };
 
@@ -141,7 +147,8 @@ app.get('/api/state', (req, res) => {
     meals: store.meals,
     sleepHistory: store.sleepHistory,
     weightTracker: store.weightTracker,
-    chatHistory: store.chatHistory
+    chatHistory: store.chatHistory,
+    reminders: store.reminders
   });
 });
 
@@ -182,6 +189,57 @@ app.post('/api/habits', (req, res) => {
     store.habits = { ...store.habits, ...habits };
   }
   res.json({ waterIntake: store.waterIntake, habits: store.habits });
+});
+
+// Add new reminder
+app.post('/api/reminders/add', (req, res) => {
+  const { title, time, category, message } = req.body;
+  if (!title || !time || !category) {
+    return res.status(400).json({ error: "Missing required reminder fields" });
+  }
+
+  const newReminder = {
+    id: `rem-${Date.now()}`,
+    title,
+    time,
+    category,
+    enabled: true,
+    dynamic: false,
+    message: message || "",
+    completedToday: false
+  };
+
+  store.reminders.push(newReminder);
+  res.json({ success: true, reminders: store.reminders });
+});
+
+// Toggle reminder active state
+app.post('/api/reminders/toggle', (req, res) => {
+  const { id } = req.body;
+  const reminder = store.reminders.find(r => r.id === id);
+  if (!reminder) {
+    return res.status(404).json({ error: "Reminder not found" });
+  }
+  reminder.enabled = !reminder.enabled;
+  res.json({ success: true, reminders: store.reminders });
+});
+
+// Toggle reminder completed state
+app.post('/api/reminders/complete', (req, res) => {
+  const { id } = req.body;
+  const reminder = store.reminders.find(r => r.id === id);
+  if (!reminder) {
+    return res.status(404).json({ error: "Reminder not found" });
+  }
+  reminder.completedToday = !reminder.completedToday;
+  res.json({ success: true, reminders: store.reminders });
+});
+
+// Delete reminder
+app.post('/api/reminders/delete', (req, res) => {
+  const { id } = req.body;
+  store.reminders = store.reminders.filter(r => r.id !== id);
+  res.json({ success: true, reminders: store.reminders });
 });
 
 // Sleep Logs Adding

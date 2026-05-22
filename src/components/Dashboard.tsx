@@ -3,8 +3,9 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { Flame, Droplet, Sparkles, Moon, HelpCircle, Activity, ChevronRight, Plus, Check, Wind } from 'lucide-react';
-import { UserProfile, CycleStatus } from '../types';
+import { useState } from 'react';
+import { Flame, Droplet, Sparkles, Moon, HelpCircle, Activity, ChevronRight, Plus, Check, Wind, Clock, Trash2, Bell, BellOff, AlertCircle } from 'lucide-react';
+import { UserProfile, CycleStatus, Reminder } from '../types';
 
 interface DashboardProps {
   profile: UserProfile;
@@ -22,6 +23,11 @@ interface DashboardProps {
   onAddWater: (amount: number) => void;
   onToggleHabit: (key: string, val: boolean) => void;
   onNavigate: (tab: string) => void;
+  reminders: Reminder[];
+  onAddReminder: (title: string, time: string, category: 'hydration' | 'workout' | 'sleep' | 'cycle' | 'other', message: string) => void;
+  onToggleReminder: (id: string) => void;
+  onCompleteReminder: (id: string) => void;
+  onDeleteReminder: (id: string) => void;
 }
 
 export default function Dashboard({
@@ -34,9 +40,21 @@ export default function Dashboard({
   weightTracker,
   onAddWater,
   onToggleHabit,
-  onNavigate
+  onNavigate,
+  reminders = [],
+  onAddReminder,
+  onToggleReminder,
+  onCompleteReminder,
+  onDeleteReminder
 }: DashboardProps) {
   
+  // Local states for custom reminders creation drawer
+  const [showAddForm, setShowAddForm] = useState(false);
+  const [newTitle, setNewTitle] = useState("");
+  const [newTime, setNewTime] = useState("");
+  const [newCategory, setNewCategory] = useState<'hydration' | 'workout' | 'sleep' | 'cycle' | 'other'>("other");
+  const [newMessage, setNewMessage] = useState("");
+
   // Calculate total consumed calories
   const totalCalories = meals
     .filter(m => m.isCompleted)
@@ -326,6 +344,192 @@ export default function Dashboard({
             <p className="text-[10px] text-zinc-550 leading-relaxed text-center mt-2 border-t border-white/5 pt-2 select-none">
               Weight consistently logs down by 1.5 kg over 20 days. Keep body hydration high.
             </p>
+          </div>
+
+          {/* Integrated Intelligent Reminders Center */}
+          <div className="bg-[#16161A] rounded-3xl p-5 border border-white/5 flex flex-col gap-4 w-full">
+            <div className="flex justify-between items-center pb-2 border-b border-white/5">
+              <div className="flex items-center gap-2">
+                <Bell className="w-4 h-4 text-[#F472B6]" />
+                <span className="text-xs font-extrabold uppercase tracking-wide text-zinc-300">Intelligent Reminders</span>
+              </div>
+              <button
+                onClick={() => setShowAddForm(!showAddForm)}
+                className="p-1 px-2.5 bg-neutral-800/60 hover:bg-neutral-800 text-[#F472B6] border border-[#F472B6]/20 rounded-xl text-[10px] font-bold uppercase transition flex items-center gap-1 active:scale-95"
+              >
+                {showAddForm ? 'Cancel' : (
+                  <>
+                    <Plus className="w-3 h-3" />
+                    <span>Add</span>
+                  </>
+                )}
+              </button>
+            </div>
+
+            {/* Inline Add Reminder Form */}
+            {showAddForm && (
+              <div className="bg-zinc-900/40 p-3.5 rounded-2xl border border-white/10 flex flex-col gap-2.5 animate-fade-in">
+                <div className="flex flex-col gap-1">
+                  <label className="text-[9px] font-extrabold text-neutral-500 uppercase tracking-widest font-mono">Reminder Title</label>
+                  <input
+                    type="text"
+                    placeholder="e.g. Magnesium Water Booster"
+                    value={newTitle}
+                    onChange={(e) => setNewTitle(e.target.value)}
+                    className="w-full bg-zinc-800/40 border border-white/5 focus:border-[#F472B6]/40 rounded-xl px-2.5 py-1.5 text-xs text-white placeholder-zinc-500 focus:outline-none transition"
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                  <div className="flex flex-col gap-1">
+                    <label className="text-[9px] font-extrabold text-neutral-500 uppercase tracking-widest font-mono">Time</label>
+                    <input
+                      type="time"
+                      value={newTime}
+                      onChange={(e) => setNewTime(e.target.value)}
+                      className="w-full bg-zinc-800/40 border border-white/5 focus:border-[#F472B6]/40 rounded-xl px-2.5 py-1 text-xs text-white focus:outline-none transition font-sans"
+                    />
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    <label className="text-[9px] font-extrabold text-neutral-500 uppercase tracking-widest font-mono">Category</label>
+                    <select
+                      value={newCategory}
+                      onChange={(e) => setNewCategory(e.target.value as any)}
+                      className="w-full bg-zinc-855 border border-white/5 focus:border-[#F472B6]/40 rounded-xl px-2 py-1 text-xs text-white focus:outline-none transition appearance-none"
+                    >
+                      <option value="hydration" className="bg-zinc-900">Hydration</option>
+                      <option value="workout" className="bg-zinc-900">Workout</option>
+                      <option value="sleep" className="bg-zinc-900">Sleep</option>
+                      <option value="cycle" className="bg-zinc-900">Cycle</option>
+                      <option value="other" className="bg-zinc-900">Other</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div className="flex flex-col gap-1">
+                  <label className="text-[9px] font-extrabold text-neutral-500 uppercase tracking-widest font-mono">Message / Instruction</label>
+                  <input
+                    type="text"
+                    placeholder="e.g. Try to hydrate now before cycle training"
+                    value={newMessage}
+                    onChange={(e) => setNewMessage(e.target.value)}
+                    className="w-full bg-zinc-800/40 border border-white/5 focus:border-[#F472B6]/40 rounded-xl px-2.5 py-1.5 text-xs text-white placeholder-zinc-500 focus:outline-none transition"
+                  />
+                </div>
+
+                <button
+                  onClick={() => {
+                    if (!newTitle.trim() || !newTime) return;
+                    onAddReminder(newTitle, newTime, newCategory, newMessage);
+                    setNewTitle("");
+                    setNewTime("");
+                    setNewCategory("other");
+                    setNewMessage("");
+                    setShowAddForm(false);
+                  }}
+                  className="w-full py-2 bg-gradient-to-r from-[#F472B6] to-[#6366F1] hover:opacity-90 active:scale-95 text-black font-semibold uppercase text-[10px] tracking-wider rounded-xl transition font-sans text-center cursor-pointer"
+                >
+                  Save Reminder
+                </button>
+              </div>
+            )}
+
+            {/* List of active reminders */}
+            <div className="flex flex-col gap-2.5 max-h-[340px] overflow-y-auto pr-1">
+              {reminders.length === 0 ? (
+                <div className="py-8 flex flex-col items-center justify-center gap-2 border border-dashed border-white/5 rounded-2xl">
+                  <BellOff className="w-5 h-5 text-zinc-600" />
+                  <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">No active alerts</p>
+                </div>
+              ) : (
+                reminders.map((rem) => {
+                  let categoryStyles = "bg-neutral-800/60 text-zinc-400 border-white/5";
+                  if (rem.category === 'hydration') {
+                    categoryStyles = "bg-sky-500/10 text-sky-450 border-sky-500/15";
+                  } else if (rem.category === 'workout') {
+                    categoryStyles = "bg-pink-500/10 text-pink-400 border-pink-500/15";
+                  } else if (rem.category === 'sleep') {
+                    categoryStyles = "bg-indigo-500/10 text-indigo-400 border-indigo-500/15";
+                  } else if (rem.category === 'cycle') {
+                    categoryStyles = "bg-rose-500/10 text-rose-450 border-rose-500/15";
+                  }
+
+                  return (
+                    <div 
+                      key={rem.id}
+                      className={`p-3 bg-zinc-900/35 border border-white/5 rounded-2xl flex items-start gap-2.5 transition group hover:border-[#F472B6]/20 ${
+                        !rem.enabled ? 'opacity-40' : ''
+                      }`}
+                    >
+                      {/* Completion check circular button */}
+                      <button
+                        onClick={() => onCompleteReminder(rem.id)}
+                        disabled={!rem.enabled}
+                        className={`mt-0.5 w-5 h-5 rounded-full flex items-center justify-center border transition shrink-0 cursor-pointer ${
+                          rem.completedToday 
+                            ? 'bg-green-500 border-green-500 text-black' 
+                            : 'border-zinc-700 hover:border-[#F472B6]/40'
+                        }`}
+                      >
+                        {rem.completedToday && <Check className="w-3.5 h-3.5 stroke-[4px]" />}
+                      </button>
+
+                      {/* Reminder body */}
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span className={`text-[8px] font-extrabold font-mono uppercase px-1.5 py-0.5 rounded-md border ${categoryStyles}`}>
+                            {rem.category}
+                          </span>
+                          <span className="text-[9px] font-bold bg-neutral-800/65 text-zinc-300 font-mono px-1.5 py-0.5 rounded-md flex items-center gap-1">
+                            <Clock className="w-2.5 h-2.5 text-zinc-400" />
+                            {rem.time}
+                          </span>
+                          {rem.dynamic && (
+                            <span className="text-[8px] font-semibold text-[#F472B6] bg-[#F472B6]/5 px-1 rounded-sm animate-pulse">
+                              Dynamic
+                            </span>
+                          )}
+                        </div>
+
+                        <h4 className={`text-xs font-bold text-neutral-200 mt-1.5 transition-all ${
+                          rem.completedToday ? 'line-through text-neutral-500' : ''
+                        }`}>
+                          {rem.title}
+                        </h4>
+
+                        {rem.message && (
+                          <p className="text-[10px] text-zinc-400 mt-1 leading-normal">
+                            {rem.message}
+                          </p>
+                        )}
+                      </div>
+
+                      {/* Control buttons on right */}
+                      <div className="flex items-center gap-1 shrink-0">
+                        {/* On/Off Bell toggle */}
+                        <button
+                          title={rem.enabled ? "Disable Alert" : "Enable Alert"}
+                          onClick={() => onToggleReminder(rem.id)}
+                          className={`p-1.5 hover:bg-neutral-800/50 transition rounded-lg cursor-pointer ${
+                            !rem.enabled ? 'text-zinc-600 hover:text-red-400' : 'text-zinc-400 hover:text-[#F472B6]'
+                          }`}
+                        >
+                          {rem.enabled ? <Bell className="w-3.5 h-3.5" /> : <BellOff className="w-3.5 h-3.5" />}
+                        </button>
+                        {/* Delete Trash */}
+                        <button
+                          title="Delete Reminder"
+                          onClick={() => onDeleteReminder(rem.id)}
+                          className="p-1.5 text-zinc-600 hover:text-red-400 hover:bg-neutral-800/50 transition rounded-lg cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </div>
           </div>
 
           {/* Cosmic Bio-resonance card */}

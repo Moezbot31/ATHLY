@@ -91,6 +91,17 @@ export interface WeightLog {
   weight: number;
 }
 
+export interface Reminder {
+  id: string;
+  title: string;
+  time: string; // "HH:MM" 24h format
+  category: 'hydration' | 'workout' | 'sleep' | 'cycle' | 'other';
+  enabled: boolean;
+  dynamic?: boolean;
+  message?: string;
+  completedToday?: boolean;
+}
+
 export type MenstrualPhase = 'Menstrual' | 'Follicular' | 'Ovulatory' | 'Luteal';
 
 export interface CycleStatus {

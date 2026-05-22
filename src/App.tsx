@@ -23,7 +23,8 @@ import {
   WorkoutPlan, 
   Meal, 
   SleepLog, 
-  ChatMessage 
+  ChatMessage,
+  Reminder
 } from './types';
 
 // Importing beautiful modular screens
@@ -91,6 +92,7 @@ export default function App() {
   const [sleepHistory, setSleepHistory] = useState<SleepLog[]>([]);
   const [weightTracker, setWeightTracker] = useState<{ date: string; weight: number }[]>([]);
   const [chatHistory, setChatHistory] = useState<ChatMessage[]>([]);
+  const [reminders, setReminders] = useState<Reminder[]>([]);
   
   const [workoutPlan, setWorkoutPlan] = useState<WorkoutPlan>({
     dayName: "Follicular Conditioning",
@@ -115,6 +117,7 @@ export default function App() {
       setSleepHistory(data.sleepHistory);
       setWeightTracker(data.weightTracker);
       setChatHistory(data.chatHistory);
+      setReminders(data.reminders || []);
       setErrorText("");
     } catch (err: any) {
       console.error("Error fetching state:", err.message);
@@ -274,6 +277,70 @@ export default function App() {
     }
   };
 
+  const handleAddReminder = async (title: string, time: string, category: 'hydration' | 'workout' | 'sleep' | 'cycle' | 'other', message: string) => {
+    try {
+      const res = await fetch('/api/reminders/add', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title, time, category, message })
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setReminders(data.reminders);
+      }
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  const handleToggleReminder = async (id: string) => {
+    try {
+      const res = await fetch('/api/reminders/toggle', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id })
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setReminders(data.reminders);
+      }
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  const handleCompleteReminder = async (id: string) => {
+    try {
+      const res = await fetch('/api/reminders/complete', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id })
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setReminders(data.reminders);
+      }
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  const handleDeleteReminder = async (id: string) => {
+    try {
+      const res = await fetch('/api/reminders/delete', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id })
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setReminders(data.reminders);
+      }
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
   // Nav tab renderer selection switcher helper
   const renderScreen = () => {
     switch (activeTab) {
@@ -290,6 +357,11 @@ export default function App() {
             onAddWater={handleAddWater}
             onToggleHabit={handleToggleHabit}
             onNavigate={setActiveTab}
+            reminders={reminders}
+            onAddReminder={handleAddReminder}
+            onToggleReminder={handleToggleReminder}
+            onCompleteReminder={handleCompleteReminder}
+            onDeleteReminder={handleDeleteReminder}
           />
         );
       case 'workouts':
